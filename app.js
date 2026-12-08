@@ -735,6 +735,7 @@ function renderStockTable() {
 function initForms() {
   const form = document.getElementById("formSession");
   guardDoubleSubmit(form);
+  initTempButtons(form);
   guardDoubleSubmit(document.getElementById("formAchat"));
   guardDoubleSubmit(document.getElementById("formStock"));
   const allumageInput = form.allumage, arretInput = form.arret;

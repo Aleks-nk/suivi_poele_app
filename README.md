@@ -13,6 +13,7 @@ Les données sont stockées dans **Supabase** (base de données en ligne), synch
 - `supabase-config.js` — identifiants de connexion à ta base Supabase.
 - `supabase_setup.sql` — script à exécuter une seule fois dans Supabase pour créer les tables.
 - `supabase_auth_policies.sql` — script à exécuter une seule fois pour restreindre l'accès aux personnes connectées.
+- `switchbot-temperatures.ts` — fonction Supabase (Edge Function) qui lit les capteurs SwitchBot ; à déployer dans Supabase, pas dans GitHub.
 
 ## Authentification
 
@@ -54,3 +55,14 @@ Le site est protégé par un compte partagé (un seul email/mot de passe pour to
 ## Faire évoluer le site
 
 Dis-moi ce que tu veux changer (champ, graphique, calcul...), je m'occupe du code.
+
+## Relevés automatiques des températures (SwitchBot)
+
+Le bouton « 📡 Récupérer les températures » (formulaire de session, formulaire d'arrêt et page mobile) remplit le bas/salon et les chambres O, Z, N à partir des capteurs SwitchBot. Les valeurs restent modifiables à la main.
+
+1. Dans l'app SwitchBot, nomme les capteurs : `Chambre O`, `Chambre Z`, `Chambre N`, `Salon` (le Hub 3 non renommé compte comme le salon). Active les services cloud / tiers pour chaque appareil.
+2. Récupère le Token et la Secret Key (Profil → Paramètres → À propos → toucher 10 fois la version de l'app → Options développeur).
+3. Dans Supabase → Edge Functions → Secrets : ajoute `SWITCHBOT_TOKEN` et `SWITCHBOT_SECRET`. Ne les partage jamais dans un chat ni dans GitHub.
+4. Dans Supabase → Edge Functions → Deploy a new function → Via Editor : nom exact `switchbot-temperatures`, colle le contenu de `switchbot-temperatures.ts`, déploie.
+
+Les valeurs remontent au cloud SwitchBot avec quelques minutes de décalage. Les noms `Exterieur nord` / `Exterieur sud` (ou `devant` / `derriere`) seront lus par la fonction, mais le site ne les utilise pas encore.

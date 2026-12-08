@@ -65,6 +65,7 @@
       </div>
 
       <div class="field-group-title">Températures ambiantes</div>
+      <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="ambiante">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
       <div class="form-grid">
         <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_ambiante_bas"></div>
         <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_ambiante_o"></div>
@@ -73,6 +74,7 @@
       </div>
 
       <div class="field-group-title">Températures à l'arrêt</div>
+      <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="arret">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
       <div class="form-grid">
         <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_arret_bas"></div>
         <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_arret_o"></div>
@@ -151,6 +153,7 @@
     refreshRunning();
     const form = document.getElementById("formSession");
     guardDoubleSubmit(form);
+    initTempButtons(form);
     form.date.value = todayISO();
     prefillFromLast(form);
     const allumageInput = form.allumage, arretInput = form.arret;

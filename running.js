@@ -82,6 +82,7 @@ function showStopForm(card, s, hooks) {
         <div class="field"><label>Durée (calculée)</label><div class="duree-display" data-role="duree"></div></div>
       </div>
       <div class="field-group-title">Températures à l'arrêt</div>
+      <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="arret">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
       <div class="form-grid">
         <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_arret_bas"></div>
         <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_arret_o"></div>
@@ -102,6 +103,7 @@ function showStopForm(card, s, hooks) {
   `;
 
   const f = card.querySelector("form");
+  initTempButtons(card);
   const tNet = card.querySelector('.toggle-btn[data-role="nettoyage"]');
   const tCharge = card.querySelector('.toggle-btn[data-role="charge"]');
   const dureeEl = card.querySelector('[data-role="duree"]');
@@ -161,4 +163,70 @@ function guardDoubleSubmit(form, ms = 3000) {
     if (btn) btn.disabled = true;
     setTimeout(() => { delete form.dataset.busy; if (btn) btn.disabled = false; }, ms);
   });
+}
+
+/* ---------------- Relevé automatique des températures (capteurs SwitchBot) ---------------- */
+
+// Appelle la fonction Supabase « switchbot-temperatures » (voir switchbot-temperatures.ts)
+async function fetchTemperatures() {
+  const { data, error } = await db.functions.invoke("switchbot-temperatures");
+  if (error) {
+    let msg = error.message || "erreur inconnue";
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+const TEMP_ROOMS = [["bas", "salon"], ["o", "chambre O"], ["z", "chambre Z"], ["n", "chambre N"]];
+
+// Remplit temp_<prefix>_bas / o / z / n (prefix = "ambiante" ou "arret") ; renvoie les pièces remplies
+function fillTemps(form, prefix, values) {
+  const filled = [];
+  TEMP_ROOMS.forEach(([k, label]) => {
+    const input = form.querySelector(`[name="temp_${prefix}_${k}"]`);
+    const v = values[k];
+    if (input && v !== undefined && v !== null) {
+      input.value = v;
+      filled.push(`${label} ${String(v).replace(".", ",")}°`);
+    }
+  });
+  return filled;
+}
+
+function bindTempsButton(btn, form) {
+  const status = btn.parentElement.querySelector(".temps-status");
+  const label = btn.textContent;
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    btn.textContent = "Lecture des capteurs…";
+    status.className = "temps-status";
+    status.textContent = "";
+    try {
+      const res = await fetchTemperatures();
+      const values = res.values || {};
+      const filled = fillTemps(form, btn.dataset.temps, values);
+      if (!filled.length) {
+        status.textContent = "Aucun capteur reconnu. Nomme-les « Chambre O », « Chambre Z », « Chambre N » et « Salon » dans l'app SwitchBot.";
+      } else {
+        const missing = TEMP_ROOMS.filter(([k]) => values[k] === undefined).map(([, l]) => l);
+        let msg = "Relevé : " + filled.join(" · ");
+        if (missing.length) msg += " — non trouvé : " + missing.join(", ");
+        const ignored = (res.unmatched || []).map((u) => u.name).slice(0, 3);
+        if (ignored.length) msg += " — ignoré : " + ignored.join(", ");
+        status.textContent = msg;
+      }
+    } catch (e) {
+      status.className = "temps-status error";
+      status.textContent = "Lecture impossible : " + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+}
+
+function initTempButtons(root) {
+  root.querySelectorAll("button[data-temps]").forEach((btn) => bindTempsButton(btn, btn.closest("form")));
 }
