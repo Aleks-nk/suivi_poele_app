@@ -249,6 +249,7 @@ function openSessionDrawer(sessionToEdit = null) {
   f.reset();
   f.querySelectorAll(".temps-status").forEach((s) => { s.textContent = ""; s.className = s.className.replace(" error", ""); });
 
+  const stopDetails = document.getElementById("drawerStopTempsDetails");
   if (sessionToEdit) {
     editingId = sessionToEdit._id;
     const ext = parseSessionOutdoorTemps(sessionToEdit);
@@ -269,6 +270,18 @@ function openSessionDrawer(sessionToEdit = null) {
     setToggle("btnNettoyage", sessionToEdit.nettoyage);
     setToggle("btnCharge", sessionToEdit.charge);
 
+    const hasStopData = !!(
+      sessionToEdit.arret
+      || sessionToEdit.temp_arret_bas != null
+      || sessionToEdit.temp_arret_o != null
+      || sessionToEdit.temp_arret_n != null
+      || sessionToEdit.temp_arret_z != null
+      || ext.sudArret !== null
+      || ext.nordArret !== null
+      || ext.legacyArret !== null
+    );
+    if (stopDetails) stopDetails.open = hasStopData;
+
     document.getElementById("formSessionTitle").textContent = "Modifier la session";
     const banner = document.getElementById("editBanner");
     banner.style.display = "block";
@@ -282,16 +295,20 @@ function openSessionDrawer(sessionToEdit = null) {
     const last = getLastSessionSettingsLocal();
     if (last.puissance !== null) f.puissance.value = last.puissance;
     if (last.temp_demandee !== null) f.temp_demandee.value = last.temp_demandee;
+    if (stopDetails) stopDetails.open = false;
 
     document.getElementById("formSessionTitle").textContent = "Nouvelle session";
     document.getElementById("editBanner").style.display = "none";
-    document.getElementById("btnSubmitSession").textContent = "+ Enregistrer la session";
+    document.getElementById("btnSubmitSession").textContent = "▶ Démarrer la session";
   }
 
   if (chargeDeductCtrl) chargeDeductCtrl.sync(false);
   if (drawerPowerCtrl) drawerPowerCtrl.sync();
   if (drawerTempCtrl) drawerTempCtrl.sync();
   f.allumage.dispatchEvent(new Event("input"));
+
+  const bodyEl = drawer.querySelector(".drawer-body");
+  if (bodyEl) bodyEl.scrollTop = 0;
 
   backdrop.classList.add("open");
   drawer.classList.add("open");
@@ -1700,11 +1717,19 @@ function initForms() {
 
   const allumageInput = form.allumage, arretInput = form.arret;
   const dureeDisplay = document.getElementById("dureeDisplay");
+  const stopDetails = document.getElementById("drawerStopTempsDetails");
+  const submitBtn = document.getElementById("btnSubmitSession");
   let currentDuree = { h: null, label: null };
 
   function updateDuree() {
     currentDuree = computeDuration(allumageInput.value, arretInput.value);
     dureeDisplay.textContent = currentDuree.label ? `${currentDuree.label} (${currentDuree.h} h)` : "allumage + arrêt";
+    if (!editingId && submitBtn) {
+      submitBtn.textContent = arretInput.value ? "+ Enregistrer la session" : "▶ Démarrer la session";
+    }
+    if (arretInput.value && stopDetails && !stopDetails.open) {
+      stopDetails.open = true;
+    }
   }
   allumageInput.addEventListener("input", updateDuree);
   arretInput.addEventListener("input", updateDuree);
