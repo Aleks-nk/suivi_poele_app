@@ -1,48 +1,74 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ajouter une session — Poêle</title>
+<meta name="description" content="Foyer — Ajout rapide d'une session de chauffe du poêle à granulés.">
+<title>Ajout rapide — Foyer</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-  .wrap { max-width: 520px; padding-top: 24px; }
-  header.hero { border-bottom: none; padding-bottom: 0; margin-bottom: 16px; display: block; }
-  header.hero h1 { font-size: 24px; }
-  .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    padding: 12px 20px; border-radius: 100px; font-size: 13.5px; opacity: 0;
-    transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  .quick-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
   }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .toast.error { border-color: var(--bad); color: var(--bad); }
+  .quick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .quick-foot {
+    margin-top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
 
 <div id="loginGate">
   <div class="login-card">
-    <h2>🔥 Carnet du poêle</h2>
-    <p class="sub">Accès réservé au foyer — connecte-toi avec le mot de passe partagé.</p>
+    <div class="login-brand">
+      <div class="login-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.2-1.8-6-4.2-8.4-.5 2-1.8 3.2-3 3.4.3-2.6-.7-5.6-3.3-7.8 0 3.3-2 5.4-3.3 7.6C4 11.4 5 15.8 5 15.8 5 19.3 8.1 22 12 22Z"/></svg>
+      </div>
+      <h2>Foyer</h2>
+    </div>
+    <p class="sub">Accès réservé au foyer — connecte-toi avec l'identifiant partagé.</p>
     <form id="loginForm">
-      <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="username"></div>
-      <div class="field"><label>Mot de passe</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" name="email" required autocomplete="username"></div>
+      <div class="field"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" name="password" required autocomplete="current-password"></div>
       <div class="login-error" id="loginError"></div>
       <button class="btn" type="submit">Se connecter</button>
     </form>
   </div>
 </div>
 
-<div class="wrap" id="appRoot" style="display:none;">
-  <header class="hero">
-    <div class="hero-title-block">
-      <h1>+ Session <span>du poêle</span></h1>
-      <p style="margin-top:4px;">Ajout rapide — synchronisé avec le tableau de bord.</p>
+<div class="quick-shell" id="appRoot" style="display:none;">
+  <header class="quick-head">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.2-1.8-6-4.2-8.4-.5 2-1.8 3.2-3 3.4.3-2.6-.7-5.6-3.3-7.8 0 3.3-2 5.4-3.3 7.6C4 11.4 5 15.8 5 15.8 5 19.3 8.1 22 12 22Z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>+ Session <span>rapide</span></h1>
+        <div class="brand-sub"><span>Synchronisé avec le tableau de bord</span></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btnThemeToggle" title="Changer de thème" aria-label="Changer de thème"></button>
+      <a href="index.html" class="btn secondary sm">Tableau</a>
     </div>
   </header>
 
@@ -50,54 +76,114 @@
 
   <div class="form-card">
     <form id="formSession">
-      <div class="field-group-title">Horaires</div>
-      <div class="form-grid">
+      <div class="field-group-title"><span>Horaires</span></div>
+      <div class="form-grid cols-2">
         <div class="field"><label>Date</label><input type="date" name="date" required></div>
-        <div class="field"><label>Heure allumage</label><div class="time-now"><input type="time" name="allumage"><button type="button" class="btn-now" data-now>Maintenant</button></div></div>
-        <div class="field"><label>Heure arrêt</label><div class="time-now"><input type="time" name="arret"><button type="button" class="btn-now" data-now>Maintenant</button></div></div>
-        <div class="field"><label>Durée (calculée)</label><div class="duree-display" id="dureeDisplay">renseigne l'allumage et l'arrêt</div></div>
+        <div class="field"><label>Durée calculée</label><div class="duree-display" id="dureeDisplay">allumage + arrêt</div></div>
+        <div class="field"><label>Allumage</label><div class="time-now"><input type="time" name="allumage"><button type="button" class="btn-now" data-now>Maint.</button></div></div>
+        <div class="field"><label>Arrêt</label><div class="time-now"><input type="time" name="arret"><button type="button" class="btn-now" data-now>Maint.</button></div></div>
       </div>
 
-      <div class="field-group-title">Réglages</div>
-      <div class="form-grid">
-        <div class="field"><label>Puissance</label><input type="number" step="1" name="puissance"></div>
-        <div class="field"><label>Temp. demandée (°C)</label><input type="number" step="0.1" name="temp_demandee"></div>
+      <div class="field-group-title"><span>Réglages du poêle</span></div>
+      <div class="settings-inline-row">
+        <div class="field">
+          <label>Puissance</label>
+          <div class="control-combo">
+            <div class="power-pills" id="quickPowerPills">
+              <button type="button" class="power-pill" data-p="1">P1</button>
+              <button type="button" class="power-pill" data-p="2">P2</button>
+              <button type="button" class="power-pill" data-p="3">P3</button>
+              <button type="button" class="power-pill" data-p="4">P4</button>
+              <button type="button" class="power-pill" data-p="5">P5</button>
+            </div>
+            <input type="number" step="1" min="0" name="puissance" style="width:68px;" aria-label="Puissance">
+          </div>
+        </div>
+        <div class="field">
+          <label>Temp. demandée (°C)</label>
+          <div class="control-combo">
+            <div class="temp-stepper" id="quickTempStepper">
+              <button type="button" data-step="-" aria-label="Diminuer">−</button>
+              <span class="step-val">—</span>
+              <button type="button" data-step="+" aria-label="Augmenter">+</button>
+            </div>
+            <input type="number" step="0.1" name="temp_demandee" aria-label="Température demandée">
+          </div>
+        </div>
       </div>
 
-      <div class="field-group-title">Températures ambiantes</div>
-      <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="ambiante">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
-      <div class="form-grid">
-        <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_ambiante_bas"></div>
-        <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_ambiante_o"></div>
-        <div class="field"><label>Chambre Z</label><input type="number" step="0.1" name="temp_ambiante_z"></div>
-        <div class="field"><label>Chambre N</label><input type="number" step="0.1" name="temp_ambiante_n"></div>
+      <div class="field-group-title">
+        <span>Températures au début</span>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" class="btn secondary sm btn-temps" data-temps="ambiante">📡 SwitchBot</button>
+          <button type="button" class="btn ghost sm" data-weather="debut">🌤️ Météo</button>
+        </div>
+      </div>
+      <div class="temps-row"><span class="temps-status" aria-live="polite"></span><span class="temps-status weather-status" aria-live="polite"></span></div>
+      <div class="facade-form-box sud">
+        <div class="facade-form-tag">☀️ Côté Sud</div>
+        <div class="form-grid cols-4" style="margin-bottom:0;">
+          <div class="field"><label>Bas / Salon</label><input type="number" step="0.1" name="temp_ambiante_bas"></div>
+          <div class="field"><label>Ch. O</label><input type="number" step="0.1" name="temp_ambiante_o"></div>
+          <div class="field"><label>Ch. N</label><input type="number" step="0.1" name="temp_ambiante_n"></div>
+          <div class="field"><label>Ext. Sud (°C)</label><input type="number" step="0.1" name="temp_ext_sud_debut" placeholder="Sud"></div>
+        </div>
+      </div>
+      <div class="facade-form-box nord">
+        <div class="facade-form-tag">❄️ Côté Nord</div>
+        <div class="form-grid cols-2" style="margin-bottom:0;">
+          <div class="field"><label>Ch. Z</label><input type="number" step="0.1" name="temp_ambiante_z"></div>
+          <div class="field"><label>Ext. Nord (°C)</label><input type="number" step="0.1" name="temp_ext_nord_debut" placeholder="Nord"></div>
+        </div>
       </div>
 
-      <div class="field-group-title">Températures à l'arrêt</div>
-      <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="arret">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
-      <div class="form-grid">
-        <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_arret_bas"></div>
-        <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_arret_o"></div>
-        <div class="field"><label>Chambre Z</label><input type="number" step="0.1" name="temp_arret_z"></div>
-        <div class="field"><label>Chambre N</label><input type="number" step="0.1" name="temp_arret_n"></div>
+      <div class="field-group-title">
+        <span>Températures à l'arrêt</span>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" class="btn secondary sm btn-temps" data-temps="arret">📡 SwitchBot</button>
+          <button type="button" class="btn ghost sm" data-weather="arret">🌤️ Météo</button>
+        </div>
+      </div>
+      <div class="temps-row"><span class="temps-status" aria-live="polite"></span><span class="temps-status weather-status" aria-live="polite"></span></div>
+      <div class="facade-form-box sud">
+        <div class="facade-form-tag">☀️ Côté Sud</div>
+        <div class="form-grid cols-4" style="margin-bottom:0;">
+          <div class="field"><label>Bas / Salon</label><input type="number" step="0.1" name="temp_arret_bas"></div>
+          <div class="field"><label>Ch. O</label><input type="number" step="0.1" name="temp_arret_o"></div>
+          <div class="field"><label>Ch. N</label><input type="number" step="0.1" name="temp_arret_n"></div>
+          <div class="field"><label>Ext. Sud (°C)</label><input type="number" step="0.1" name="temp_ext_sud_arret" placeholder="Sud"></div>
+        </div>
+      </div>
+      <div class="facade-form-box nord">
+        <div class="facade-form-tag">❄️ Côté Nord</div>
+        <div class="form-grid cols-2" style="margin-bottom:0;">
+          <div class="field"><label>Ch. Z</label><input type="number" step="0.1" name="temp_arret_z"></div>
+          <div class="field"><label>Ext. Nord (°C)</label><input type="number" step="0.1" name="temp_ext_nord_arret" placeholder="Nord"></div>
+        </div>
       </div>
 
-      <div class="field-group-title">Actions</div>
+      <div class="field-group-title"><span>Actions</span></div>
       <div class="toggle-row">
         <button type="button" class="toggle-btn" id="btnNettoyage" data-role="nettoyage">🧹 Nettoyage</button>
         <button type="button" class="toggle-btn" id="btnCharge" data-role="charge">🔄 Charge granulés</button>
       </div>
+      <label class="charge-stock-opt" id="chargeDeductWrap" style="display:none;">
+        <input type="checkbox" id="chargeDeductCheck">
+        <span>Déduire 1 sac du stock actuel</span>
+      </label>
 
-      <div class="field" style="margin-bottom:14px;"><label>Commentaires</label><textarea name="commentaires" placeholder="Notes libres…"></textarea></div>
+      <div class="field" style="margin-bottom:16px;"><label>Commentaires</label><textarea name="commentaires" placeholder="Notes libres…"></textarea></div>
       <button class="btn" type="submit" style="width:100%;">+ Enregistrer la session</button>
     </form>
   </div>
 
-  <p style="text-align:center;"><a href="index.html">← Voir le tableau de bord complet</a></p>
-  <p style="text-align:center; margin-top:16px;"><button class="btnLogout">Se déconnecter</button></p>
+  <div class="quick-foot">
+    <a href="index.html">← Voir le tableau de bord complet</a>
+    <button type="button" class="btn ghost sm danger btnLogout">Se déconnecter</button>
+  </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -105,7 +191,7 @@
 <script src="running.js"></script>
 <script>
   function num(v, digits = 1) { if (v === null || v === undefined || v === "" || isNaN(v)) return null; return Number(Number(v).toFixed(digits)); }
-  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function todayISO() { return localTodayISO(); }
   function fmtDate(iso) { if (!iso) return "—"; const [y, m, d] = iso.split("-"); return `${d}/${m}/${y}`; }
 
   function computeDuration(allumage, arret) {
@@ -114,99 +200,133 @@
     const [rh, rm] = arret.split(":").map(Number);
     if ([ah, am, rh, rm].some((n) => isNaN(n))) return { h: null, label: null };
     let diff = (rh * 60 + rm) - (ah * 60 + am);
-    if (diff <= 0) diff += 24 * 60;
+    if (diff < 0) diff += 24 * 60;
     const hh = Math.floor(diff / 60), mm = diff % 60;
     return { h: num(diff / 60, 2), label: `${hh}h${mm.toString().padStart(2, "0")}` };
   }
 
+  let toastTimer = null;
   function showToast(msg, isError = false) {
     const t = document.getElementById("toast");
     t.textContent = msg;
     t.className = "toast show" + (isError ? " error" : "");
-    setTimeout(() => { t.className = "toast"; }, 2600);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = "toast"; }, 2800);
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    initAuthGate(startAjoutApp);
-  });
+  let lastSettingsCache = null;
+  let powerCtrl = null;
+  let tempCtrl = null;
 
   async function prefillFromLast(form) {
-    const { data, error } = await db.from("sessions").select("puissance,temp_demandee")
-      .order("date", { ascending: false }).order("allumage", { ascending: false, nullsFirst: false }).limit(30);
-    if (error || !data) return;
-    const p = data.find((s) => s.puissance !== null);
-    const t = data.find((s) => s.temp_demandee !== null);
-    if (p && form.puissance.value === "") form.puissance.value = p.puissance;
-    if (t && form.temp_demandee.value === "") form.temp_demandee.value = t.temp_demandee;
+    lastSettingsCache = await fetchLastSessionSettings();
+    if (lastSettingsCache.puissance !== null && form.puissance.value === "") form.puissance.value = lastSettingsCache.puissance;
+    if (lastSettingsCache.temp_demandee !== null && form.temp_demandee.value === "") form.temp_demandee.value = lastSettingsCache.temp_demandee;
+    if (powerCtrl) powerCtrl.sync();
+    if (tempCtrl) tempCtrl.sync();
   }
 
   async function refreshRunning() {
-    renderRunningBox(await fetchOpenSessions(), { onChanged: refreshRunning, notify: showToast });
+    renderRunningBox(await fetchOpenSessions(), {
+      onChanged: refreshRunning,
+      notify: showToast,
+      getLastSettings: () => lastSettingsCache,
+    });
   }
 
   let ajoutStarted = false;
 
-  function startAjoutApp() {
+  async function startAjoutApp() {
     if (ajoutStarted) { refreshRunning(); return; }
     ajoutStarted = true;
     initNowButtons();
-    refreshRunning();
     const form = document.getElementById("formSession");
-    guardDoubleSubmit(form);
     initTempButtons(form);
+    initWeatherButtons(form);
+    powerCtrl = bindPowerPills(document.getElementById("quickPowerPills"), form.puissance);
+    tempCtrl = bindTempStepper(document.getElementById("quickTempStepper"), form.temp_demandee);
+
     form.date.value = todayISO();
-    prefillFromLast(form);
+    await prefillFromLast(form);
+    await refreshRunning();
+
     const allumageInput = form.allumage, arretInput = form.arret;
     const dureeDisplay = document.getElementById("dureeDisplay");
     let currentDuree = { h: null, label: null };
 
     function updateDuree() {
       currentDuree = computeDuration(allumageInput.value, arretInput.value);
-      dureeDisplay.textContent = currentDuree.label ? `${currentDuree.label} (${currentDuree.h} h)` : "renseigne l'allumage et l'arrêt";
+      dureeDisplay.textContent = currentDuree.label ? `${currentDuree.label} (${currentDuree.h} h)` : "allumage + arrêt";
     }
     allumageInput.addEventListener("input", updateDuree);
     arretInput.addEventListener("input", updateDuree);
 
-    document.querySelectorAll(".toggle-btn[data-role]").forEach((btn) => {
+    form.querySelectorAll(".toggle-btn[data-role]").forEach((btn) => {
       btn.addEventListener("click", () => btn.classList.toggle("active"));
     });
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    const chargeDeductCtrl = bindChargeStockOption(
+      document.getElementById("btnCharge"),
+      document.getElementById("chargeDeductWrap"),
+      document.getElementById("chargeDeductCheck"),
+      { defaultChecked: true },
+    );
+
+    const optNum = (el) => (el && el.value !== "" ? Number(el.value) : null);
+
+    onFormSubmit(form, async (e) => {
       updateDuree();
       const f = e.target;
+      const chargeOn = document.getElementById("btnCharge").classList.contains("active");
+      const shouldDeduct = chargeOn && document.getElementById("chargeDeductCheck").checked;
       const entry = {
         date: f.date.value || todayISO(),
         allumage: f.allumage.value || null,
         arret: f.arret.value || null,
         duree_h: currentDuree.h,
         duree_label: currentDuree.label,
-        puissance: f.puissance.value ? Number(f.puissance.value) : null,
-        temp_demandee: f.temp_demandee.value ? Number(f.temp_demandee.value) : null,
-        temp_ambiante_bas: f.temp_ambiante_bas.value ? Number(f.temp_ambiante_bas.value) : null,
-        temp_ambiante_o: f.temp_ambiante_o.value ? Number(f.temp_ambiante_o.value) : null,
-        temp_ambiante_z: f.temp_ambiante_z.value ? Number(f.temp_ambiante_z.value) : null,
-        temp_ambiante_n: f.temp_ambiante_n.value ? Number(f.temp_ambiante_n.value) : null,
-        temp_arret_bas: f.temp_arret_bas.value ? Number(f.temp_arret_bas.value) : null,
-        temp_arret_o: f.temp_arret_o.value ? Number(f.temp_arret_o.value) : null,
-        temp_arret_z: f.temp_arret_z.value ? Number(f.temp_arret_z.value) : null,
-        temp_arret_n: f.temp_arret_n.value ? Number(f.temp_arret_n.value) : null,
+        puissance: optNum(f.puissance),
+        temp_demandee: optNum(f.temp_demandee),
+        temp_ambiante_bas: optNum(f.temp_ambiante_bas),
+        temp_ambiante_o: optNum(f.temp_ambiante_o),
+        temp_ambiante_z: optNum(f.temp_ambiante_z),
+        temp_ambiante_n: optNum(f.temp_ambiante_n),
+        temp_arret_bas: optNum(f.temp_arret_bas),
+        temp_arret_o: optNum(f.temp_arret_o),
+        temp_arret_z: optNum(f.temp_arret_z),
+        temp_arret_n: optNum(f.temp_arret_n),
+        temp_ext_sud_debut: optNum(f.temp_ext_sud_debut),
+        temp_ext_sud_arret: optNum(f.temp_ext_sud_arret),
+        temp_ext_nord_debut: optNum(f.temp_ext_nord_debut),
+        temp_ext_nord_arret: optNum(f.temp_ext_nord_arret),
         nettoyage: document.getElementById("btnNettoyage").classList.contains("active"),
-        charge: document.getElementById("btnCharge").classList.contains("active"),
+        charge: chargeOn,
         commentaires: f.commentaires.value || null,
       };
-      const { error } = await db.from("sessions").insert(entry);
+      const { error } = await saveSessionWithWeather("insert", entry);
       if (error) { console.error(error); showToast("Erreur d'enregistrement", true); return; }
-      showToast("Session enregistrée ✓");
-      refreshRunning();
+      let msg = "Session enregistrée ✓";
+      if (shouldDeduct) {
+        const res = await deductOneBagFromStock(entry.date);
+        if (res.ok) msg += ` · −1 sac (stock : ${res.newStock})`;
+        else msg += " · erreur stock";
+      }
+      showToast(msg);
+      await refreshRunning();
       f.reset();
       form.date.value = todayISO();
-      prefillFromLast(form);
-      dureeDisplay.textContent = "renseigne l'allumage et l'arrêt";
+      await prefillFromLast(form);
+      dureeDisplay.textContent = "allumage + arrêt";
       document.getElementById("btnNettoyage").classList.remove("active");
       document.getElementById("btnCharge").classList.remove("active");
+      chargeDeductCtrl.sync(false);
     });
   }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    initTheme();
+    initAuthGate(startAjoutApp);
+  });
 </script>
 </body>
 </html>

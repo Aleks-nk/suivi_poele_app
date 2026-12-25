@@ -1,311 +1,712 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Carnet de bord — Poêle à granulés</title>
+<meta name="description" content="Foyer — Carnet de bord moderne pour suivre vos chauffes, températures par pièce, achats et stock de granulés.">
+<title>Foyer — Carnet de bord du poêle à granulés</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- ==================== LOGIN GATE ==================== -->
 <div id="loginGate">
   <div class="login-card">
-    <h2>🔥 Carnet du poêle</h2>
-    <p class="sub">Accès réservé au foyer — connecte-toi avec le mot de passe partagé.</p>
+    <div class="login-brand">
+      <div class="login-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.2-1.8-6-4.2-8.4-.5 2-1.8 3.2-3 3.4.3-2.6-.7-5.6-3.3-7.8 0 3.3-2 5.4-3.3 7.6C4 11.4 5 15.8 5 15.8 5 19.3 8.1 22 12 22Z"/></svg>
+      </div>
+      <h2>Foyer</h2>
+    </div>
+    <p class="sub">Accès réservé au foyer — connecte-toi avec l'identifiant partagé pour accéder au carnet du poêle.</p>
     <form id="loginForm">
-      <div class="field"><label>Email</label><input type="email" name="email" required autocomplete="username"></div>
-      <div class="field"><label>Mot de passe</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" name="email" required autocomplete="username"></div>
+      <div class="field"><label for="loginPass">Mot de passe</label><input id="loginPass" type="password" name="password" required autocomplete="current-password"></div>
       <div class="login-error" id="loginError"></div>
       <button class="btn" type="submit">Se connecter</button>
     </form>
   </div>
 </div>
 
-<div class="wrap" id="appRoot" style="display:none;">
+<!-- ==================== APPLICATION ==================== -->
+<div class="app-shell" id="appRoot" style="display:none;">
 
-  <header class="hero">
-    <div class="hero-title-block">
-      <h1>Carnet de bord <span>du poêle</span></h1>
-      <p>Suivi des sessions de chauffe, des achats et du stock de granulés.</p>
-      <p id="syncStatus" style="font-size:11.5px; color:var(--text-muted); margin-top:6px;"></p>
-    </div>
-
-    <div class="gauge-card">
-      <div class="gauge-wrap">
-        <svg viewBox="0 0 100 100" width="96" height="96">
-          <circle class="gauge-track" cx="50" cy="50" r="40"></circle>
-          <circle id="gaugeFill" class="gauge-fill" cx="50" cy="50" r="40"></circle>
-        </svg>
-        <div class="gauge-center">
-          <div class="num" id="gaugeNum">—</div>
-          <div class="unit">sacs</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.2-1.8-6-4.2-8.4-.5 2-1.8 3.2-3 3.4.3-2.6-.7-5.6-3.3-7.8 0 3.3-2 5.4-3.3 7.6C4 11.4 5 15.8 5 15.8 5 19.3 8.1 22 12 22Z"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>Foyer <span>· Poêle</span></h1>
+          <div class="brand-sub">
+            <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+            <span id="syncStatus">Synchronisé</span>
+          </div>
         </div>
       </div>
-      <div class="gauge-meta">
-        <div class="label">Autonomie estimée</div>
-        <div class="value" id="autonomyValue">—</div>
-        <div class="label" style="margin-top:8px;">Dernier relevé</div>
-        <div class="value" id="stockDate">—</div>
-        <button class="btnLogout" style="margin-top:12px;">Se déconnecter</button>
+
+      <nav class="tabs" aria-label="Navigation principale">
+        <button class="active" data-target="panel-dashboard">Vue d'ensemble</button>
+        <button data-target="panel-sondes">Sondes</button>
+        <button data-target="panel-historique">Journal</button>
+        <button data-target="panel-achats">Stock &amp; achats</button>
+        <button data-target="panel-settings">Réglages</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn sm btn-new-desktop" id="btnNewSessionDesktop">+ Session</button>
+        <button type="button" class="icon-btn mobile-only-btn" data-target="panel-settings" title="Réglages" aria-label="Réglages">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="Changer de thème" aria-label="Changer de thème"></button>
+        <button type="button" class="icon-btn danger btnLogout" title="Se déconnecter" aria-label="Se déconnecter">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <div id="runningBox"></div>
+  <main>
+    <!-- Console du foyer toujours accessible -->
+    <div id="runningBox"></div>
 
-  <nav class="tabs">
-    <button class="active" data-target="panel-dashboard">Tableau de bord</button>
-    <button data-target="panel-sessions" id="tabSessions">Sessions</button>
-    <button data-target="panel-historique">Historique</button>
-    <button data-target="panel-achats">Achats &amp; stock</button>
-    <button data-target="panel-settings">Réglages</button>
-  </nav>
-
-  <!-- ============ DASHBOARD ============ -->
-  <section class="panel active" id="panel-dashboard">
-    <div class="stat-grid" id="statGrid"></div>
-
-    <div class="section-head">
-      <h3 class="section-title">Températures par jour : début et arrêt</h3>
-      <div class="period-toggle" role="group" aria-label="Période affichée">
-        <button type="button" data-period="30">30 derniers jours</button>
-        <button type="button" data-period="all">Tout</button>
+    <!-- ============ VUE D'ENSEMBLE ============ -->
+    <section class="panel active" id="panel-dashboard">
+      <div class="dashboard-toolbar">
+        <div class="season-bar">
+          <label class="season-select-wrap">
+            <span>Saison</span>
+            <select id="seasonFilter" aria-label="Saison de chauffe">
+              <option value="all">Toutes les saisons</option>
+            </select>
+          </label>
+        </div>
+        <div class="meteo-pill" id="meteoWidget"></div>
       </div>
-    </div>
-    <div class="room-grid">
-      <div class="room-card">
-        <div class="room-head">
-          <span class="room-name"><span class="room-swatch" style="background:#3987e5;"></span>Bas / général</span>
-          <span class="room-delta">écart moyen <b id="delta_bas">—</b></span>
+
+      <!-- 3 Piliers opérationnels -->
+      <div class="pillars-grid">
+        <!-- Pilier 1 : Silo & Autonomie -->
+        <article class="pillar-card">
+          <div class="pillar-head">
+            <span class="pillar-kicker">Silo &amp; autonomie</span>
+            <button type="button" class="btn secondary sm" id="btnQuickMinusBag" title="Déduire 1 sac du stock">− 1 sac</button>
+          </div>
+          <div class="silo-body">
+            <div class="gauge-wrap">
+              <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true">
+                <circle class="gauge-track" cx="50" cy="50" r="40"></circle>
+                <circle id="gaugeFill" class="gauge-fill" cx="50" cy="50" r="40"></circle>
+              </svg>
+              <div class="gauge-center">
+                <div class="num" id="gaugeNum">—</div>
+                <div class="unit">sacs</div>
+              </div>
+            </div>
+            <div class="silo-meta">
+              <div class="silo-autonomy" id="autonomyValue">—</div>
+              <div class="silo-sub" id="autonomyDate">Estime la date de fin selon ton rythme</div>
+            </div>
+          </div>
+          <div class="silo-foot">
+            <span>Dernier relevé</span>
+            <span class="mono" id="stockDate">—</span>
+          </div>
+        </article>
+
+        <!-- Pilier 2 : Cycles de trémie & Entretien -->
+        <article class="pillar-card">
+          <div class="pillar-head">
+            <span class="pillar-kicker">Cycles &amp; entretien</span>
+          </div>
+          <div class="cycle-block">
+            <div class="cycle-top">
+              <span class="cycle-name">Trémie granulés</span>
+              <span class="cycle-val" id="chargeVal">—</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="chargeBar" style="width:0%"></div></div>
+            <div class="cycle-sub" id="chargeSub">Il faut au moins 2 charges enregistrées</div>
+          </div>
+          <div class="cycle-block">
+            <div class="cycle-top">
+              <span class="cycle-name">Nettoyage du poêle</span>
+              <span class="cycle-val" id="nettoyageVal">—</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill sage" id="nettoyageBar" style="width:0%"></div></div>
+            <div class="cycle-sub" id="nettoyageSub">Aucun nettoyage enregistré</div>
+          </div>
+        </article>
+
+        <!-- Pilier 3 : Bilan de la saison -->
+        <article class="pillar-card">
+          <div class="pillar-head">
+            <span class="pillar-kicker">Bilan &amp; rendement</span>
+            <span class="card-meta" id="seasonSummaryMeta"></span>
+          </div>
+          <div class="metrics-matrix" id="metricsMatrix"></div>
+        </article>
+      </div>
+
+      <!-- Confort thermique par exposition -->
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Confort thermique par exposition</h2>
+          <p class="section-sub">Moyenne quotidienne début → arrêt groupée par façade — survole pour inspecter</p>
         </div>
-        <div class="mini-chart">
-          <canvas id="chartRoom_bas"></canvas>
-          <p class="chart-empty" id="empty_bas" style="display:none;">Pas de relevés pour cette pièce sur cette période.</p>
+        <div class="segmented period-toggle" role="group" aria-label="Période affichée">
+          <button type="button" data-period="7">7 jours</button>
+          <button type="button" data-period="30">30 jours</button>
+          <button type="button" data-period="all">Tout</button>
         </div>
       </div>
-      <div class="room-card">
-        <div class="room-head">
-          <span class="room-name"><span class="room-swatch" style="background:#d95926;"></span>Chambre O</span>
-          <span class="room-delta">écart moyen <b id="delta_o">—</b></span>
+
+      <!-- Façade Sud -->
+      <div class="facade-block">
+        <div class="facade-header">
+          <span class="facade-title sud">☀️ Façade Sud <span class="facade-sub">· Salon, Chambre O, Chambre N</span></span>
+          <span class="facade-ext-readout" id="facadeExtSud">Ext. Sud : —</span>
         </div>
-        <div class="mini-chart">
-          <canvas id="chartRoom_o"></canvas>
-          <p class="chart-empty" id="empty_o" style="display:none;">Pas de relevés pour cette pièce sur cette période.</p>
+        <div class="room-grid cols-3">
+          <div class="room-card">
+            <div class="room-head">
+              <span class="room-name"><span class="room-swatch" style="background:var(--room-bas);"></span>Bas / Salon</span>
+              <div class="room-badges">
+                <span class="room-last" id="last_bas"></span>
+                <span class="room-delta" id="delta_bas">—</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chartRoom_bas"></div>
+          </div>
+          <div class="room-card">
+            <div class="room-head">
+              <span class="room-name"><span class="room-swatch" style="background:var(--room-o);"></span>Chambre O</span>
+              <div class="room-badges">
+                <span class="room-last" id="last_o"></span>
+                <span class="room-delta" id="delta_o">—</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chartRoom_o"></div>
+          </div>
+          <div class="room-card">
+            <div class="room-head">
+              <span class="room-name"><span class="room-swatch" style="background:var(--room-n);"></span>Chambre N</span>
+              <div class="room-badges">
+                <span class="room-last" id="last_n"></span>
+                <span class="room-delta" id="delta_n">—</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chartRoom_n"></div>
+          </div>
         </div>
       </div>
-      <div class="room-card">
-        <div class="room-head">
-          <span class="room-name"><span class="room-swatch" style="background:#199e70;"></span>Chambre Z</span>
-          <span class="room-delta">écart moyen <b id="delta_z">—</b></span>
+
+      <!-- Façade Nord + Comparatif Extérieur Sud vs Nord -->
+      <div class="facade-block">
+        <div class="facade-header">
+          <span class="facade-title nord">❄️ Façade Nord <span class="facade-sub">· Chambre Z &amp; comparatif extérieur Sud / Nord</span></span>
+          <span class="facade-ext-readout" id="facadeExtNord">Ext. Nord : —</span>
         </div>
-        <div class="mini-chart">
-          <canvas id="chartRoom_z"></canvas>
-          <p class="chart-empty" id="empty_z" style="display:none;">Pas de relevés pour cette pièce sur cette période.</p>
+        <div class="room-grid">
+          <div class="room-card">
+            <div class="room-head">
+              <span class="room-name"><span class="room-swatch" style="background:var(--room-z);"></span>Chambre Z</span>
+              <div class="room-badges">
+                <span class="room-last" id="last_z"></span>
+                <span class="room-delta" id="delta_z">—</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chartRoom_z"></div>
+          </div>
+          <div class="room-card">
+            <div class="room-head">
+              <span class="room-name"><span class="room-swatch" style="background:var(--brass);"></span>Extérieur : Sud vs Nord</span>
+              <div class="room-badges">
+                <span class="room-last" id="last_ext_compare"></span>
+                <span class="room-delta" id="delta_ext_compare">—</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="chartExtCompare"></div>
+          </div>
         </div>
       </div>
-      <div class="room-card">
-        <div class="room-head">
-          <span class="room-name"><span class="room-swatch" style="background:#c98500;"></span>Chambre N</span>
-          <span class="room-delta">écart moyen <b id="delta_n">—</b></span>
-        </div>
-        <div class="mini-chart">
-          <canvas id="chartRoom_n"></canvas>
-          <p class="chart-empty" id="empty_n" style="display:none;">Pas de relevés pour cette pièce sur cette période.</p>
+
+      <div class="chart-legend-note">
+        <span class="legend-item"><span class="legend-line"></span> Pièces : début (rond) · Ext. : Sud (ambre)</span>
+        <span class="legend-item"><span class="legend-line dashed"></span> Pièces : arrêt (losange) · Ext. : Nord (bleu)</span>
+        <span>Échelle verticale harmonisée entre les 4 pièces</span>
+      </div>
+
+      <!-- Tendances & Consommation -->
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Consommation &amp; stock</h2>
+          <p class="section-sub">Suivi mensuel de l'activité du poêle et courbe du stock de granulés</p>
         </div>
       </div>
-    </div>
-    <p class="chart-legend-note">Trait plein et rond : température au début. Tirets et losange : température à l'arrêt. Moyenne des sessions du jour.</p>
-
-    <div class="chart-grid">
-      <div class="card"><h3>Heures de chauffe par mois</h3><canvas id="chartHeures"></canvas></div>
-      <div class="card"><h3>Sacs consommés par mois</h3><canvas id="chartSacsConso"></canvas></div>
-      <div class="card"><h3>Stock de granulés dans le temps</h3><canvas id="chartStock"></canvas></div>
-    </div>
-  </section>
-
-  <!-- ============ SESSIONS ============ -->
-  <section class="panel" id="panel-sessions">
-
-    <div class="form-card">
-      <h3 id="formSessionTitle">Ajouter une session</h3>
-      <div class="edit-banner" id="editBanner" style="display:none;"></div>
-      <form id="formSession">
-
-        <div class="field-group-title">Horaires</div>
-        <div class="form-grid">
-          <div class="field"><label>Date</label><input type="date" name="date" required></div>
-          <div class="field"><label>Heure allumage</label><div class="time-now"><input type="time" name="allumage"><button type="button" class="btn-now" data-now>Maintenant</button></div></div>
-          <div class="field"><label>Heure arrêt</label><div class="time-now"><input type="time" name="arret"><button type="button" class="btn-now" data-now>Maintenant</button></div></div>
-          <div class="field"><label>Durée (calculée)</label><div class="duree-display" id="dureeDisplay">renseigne l'allumage et l'arrêt</div></div>
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Heures de chauffe par mois</h3>
+            <span class="card-meta" id="metaHeures"></span>
+          </div>
+          <div class="svg-chart-wrap tall" id="chartHeures"></div>
         </div>
-
-        <div class="field-group-title">Réglages</div>
-        <div class="form-grid">
-          <div class="field"><label>Puissance</label><input type="number" step="1" name="puissance"></div>
-          <div class="field"><label>Temp. demandée (°C)</label><input type="number" step="0.1" name="temp_demandee"></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Sacs consommés par mois</h3>
+            <span class="card-meta" id="metaSacsConso"></span>
+          </div>
+          <div class="svg-chart-wrap tall" id="chartSacsConso"></div>
         </div>
-
-        <div class="field-group-title">Températures ambiantes</div>
-        <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="ambiante">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
-        <div class="form-grid">
-          <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_ambiante_bas"></div>
-          <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_ambiante_o"></div>
-          <div class="field"><label>Chambre Z</label><input type="number" step="0.1" name="temp_ambiante_z"></div>
-          <div class="field"><label>Chambre N</label><input type="number" step="0.1" name="temp_ambiante_n"></div>
+        <div class="card span-2">
+          <div class="card-head">
+            <h3>Stock de granulés dans le temps</h3>
+            <span class="card-meta" id="metaStock"></span>
+          </div>
+          <div class="svg-chart-wrap tall" id="chartStock"></div>
         </div>
+      </div>
+    </section>
 
-        <div class="field-group-title">Températures à l'arrêt du poêle</div>
-        <div class="temps-row"><button type="button" class="btn secondary btn-temps" data-temps="arret">📡 Récupérer les températures</button><span class="temps-status" aria-live="polite"></span></div>
-        <div class="form-grid">
-          <div class="field"><label>Bas / général</label><input type="number" step="0.1" name="temp_arret_bas"></div>
-          <div class="field"><label>Chambre O</label><input type="number" step="0.1" name="temp_arret_o"></div>
-          <div class="field"><label>Chambre Z</label><input type="number" step="0.1" name="temp_arret_z"></div>
-          <div class="field"><label>Chambre N</label><input type="number" step="0.1" name="temp_arret_n"></div>
+    <!-- ============ SONDES EN DIRECT ============ -->
+    <section class="panel" id="panel-sondes">
+      <div class="sondes-toolbar">
+        <div>
+          <h2 class="section-title">Températures des sondes</h2>
+          <p class="section-sub">Relevé en direct de tes 6 capteurs SwitchBot groupés par façade</p>
         </div>
-
-        <div class="field-group-title">Actions</div>
-        <div class="toggle-row">
-          <button type="button" class="toggle-btn" id="btnNettoyage" data-role="nettoyage">🧹 Nettoyage</button>
-          <button type="button" class="toggle-btn" id="btnCharge" data-role="charge">🔄 Charge granulés</button>
+        <div class="sondes-actions">
+          <span class="sondes-timestamp" id="sondesTimestamp">Pas encore relevé</span>
+          <button type="button" class="btn secondary sm" id="btnSessionFromSondes" style="display:none;">+ Session avec ces relevés</button>
+          <button type="button" class="btn sm" id="btnRefreshSondes">📡 Actualiser les sondes</button>
         </div>
+      </div>
 
-        <div class="field" style="margin-bottom:14px;"><label>Commentaires</label><textarea name="commentaires" placeholder="Notes libres sur la session…"></textarea></div>
+      <div id="sondesError" class="sonde-error-banner" style="display:none;"></div>
+
+      <div class="sondes-summary" id="sondesSummary"></div>
+
+      <div class="facade-block">
+        <div class="facade-header">
+          <span class="facade-title sud">☀️ Côté Sud <span class="facade-sub">· Salon, Chambre O, Chambre N &amp; Extérieur Sud</span></span>
+          <span class="facade-ext-readout" id="sondesSudBadge">—</span>
+        </div>
+        <div class="sondes-grid" id="sondesGridSud"></div>
+      </div>
+
+      <div class="facade-block">
+        <div class="facade-header">
+          <span class="facade-title nord">❄️ Côté Nord <span class="facade-sub">· Chambre Z &amp; Extérieur Nord</span></span>
+          <span class="facade-ext-readout" id="sondesNordBadge">—</span>
+        </div>
+        <div class="sondes-grid cols-2" id="sondesGridNord"></div>
+      </div>
+
+      <!-- Graphique Température par heure -->
+      <div class="hourly-chart-card">
+        <div class="hourly-chart-head">
+          <div>
+            <h3>Évolution des températures par heure</h3>
+            <p class="section-sub" id="hourlyChartSub">Combine tes relevés SwitchBot et les horaires d'allumage / arrêt des sessions</p>
+          </div>
+          <div class="hourly-controls">
+            <div class="segmented" id="hourlyScopeToggle" role="group" aria-label="Sondes affichées">
+              <button type="button" class="active" data-hscope="all">Toutes (6)</button>
+              <button type="button" data-hscope="indoor">Intérieur</button>
+              <button type="button" data-hscope="outdoor">Extérieur</button>
+            </div>
+            <div class="segmented" id="hourlyRangeToggle" role="group" aria-label="Fenêtre horaire">
+              <button type="button" class="active" data-hrange="24">24 h</button>
+              <button type="button" data-hrange="48">48 h</button>
+              <button type="button" data-hrange="168">7 jours</button>
+            </div>
+          </div>
+        </div>
+        <div class="series-legend" id="hourlySeriesLegend"></div>
+        <div class="svg-chart-wrap hourly" id="chartSondesHourly"></div>
+        <details class="sql-hint" style="margin-top:12px;">
+          <summary>Historique automatique 24h/24 dans Supabase (optionnel)</summary>
+          <p class="hint">Déjà actif sans rien faire grâce aux relevés directs + sessions. Pour conserver un historique continu toutes les heures entre tous tes appareils, crée la table <code>sondes_log</code> dans Supabase SQL Editor (l'app la détecte et la remplit automatiquement) :</p>
+          <pre>CREATE TABLE IF NOT EXISTS sondes_log (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  measured_at timestamptz DEFAULT now() NOT NULL,
+  bas numeric, o numeric, n numeric, z numeric,
+  ext_sud numeric, ext_nord numeric
+);</pre>
+        </details>
+      </div>
+
+      <div id="sondesUnmatchedWrap" class="unmatched-card" style="display:none;">
+        <strong>Autres capteurs SwitchBot détectés (non associés)</strong>
+        <div class="unmatched-list" id="sondesUnmatchedList"></div>
+      </div>
+    </section>
+
+    <!-- ============ JOURNAL / HISTORIQUE ============ -->
+    <section class="panel" id="panel-historique">
+      <div class="table-toolbar">
+        <div class="history-title-row">
+          <h2 class="section-title">Journal des chauffes</h2>
+          <span class="history-count" id="sessionsCount"></span>
+        </div>
+        <div class="history-controls">
+          <select id="filterMonth" aria-label="Filtrer par mois">
+            <option value="">Tous les mois</option>
+          </select>
+          <input type="search" id="searchSessions" placeholder="Rechercher (date, note…)">
+          <button type="button" class="btn sm" id="btnNewSessionHistory">+ Nouvelle</button>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="historyFilters" role="group" aria-label="Filtres rapides">
+        <button type="button" class="active" data-hfilter="all">Toutes</button>
+        <button type="button" data-hfilter="open">En cours</button>
+        <button type="button" data-hfilter="nettoyage">Nettoyage</button>
+        <button type="button" data-hfilter="charge">Charge granulés</button>
+      </div>
+
+      <div class="session-list" id="sessionList"></div>
+      <div class="load-more-wrap" id="sessionsLoadMoreWrap" style="display:none;">
+        <button type="button" class="btn secondary" id="btnLoadMoreSessions">Afficher plus de sessions</button>
+      </div>
+      <div class="empty-state" id="sessionsEmpty" style="display:none;">Aucune session enregistrée pour l'instant.</div>
+    </section>
+
+    <!-- ============ STOCK & ACHATS ============ -->
+    <section class="panel" id="panel-achats">
+      <div class="stock-hero-card">
+        <div>
+          <div class="pillar-kicker" style="margin-bottom:6px;">Stock actuel en réserve</div>
+          <div class="stock-hero-num" id="stockCurrentBig">0<span class="u">sacs</span></div>
+          <div class="stock-bar-wrap">
+            <div class="progress-bar"><div class="progress-fill" id="stockCapacityBar" style="width:0%"></div></div>
+            <div class="cycle-sub" id="stockCapacityLabel" style="margin-top:5px;"></div>
+          </div>
+        </div>
         <div class="btn-row">
-          <button class="btn" type="submit" id="btnSubmitSession">+ Ajouter la session</button>
-          <button class="btn ghost" type="button" id="btnCancelEdit" style="display:none;">Annuler la modification</button>
+          <button type="button" class="btn secondary" id="btnMoinsUnSac">− 1 sac utilisé</button>
         </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- ============ HISTORIQUE ============ -->
-  <section class="panel" id="panel-historique">
-    <div class="table-toolbar">
-      <h3 style="margin:0;">Historique des sessions</h3>
-      <input type="search" id="searchSessions" placeholder="Rechercher (date, commentaire…)">
-    </div>
-    <div class="session-list" id="sessionList"></div>
-    <div class="empty-state" id="sessionsEmpty" style="display:none;">Aucune session pour l'instant — ajoute la première dans l'onglet Sessions.</div>
-  </section>
-
-  <!-- ============ ACHATS & STOCK ============ -->
-  <section class="panel" id="panel-achats">
-
-    <div class="form-card stock-current-card">
-      <div>
-        <div class="label" style="font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:6px;">Stock actuel</div>
-        <div class="big" id="stockCurrentBig">0<span class="u">sacs</span></div>
-      </div>
-      <button class="btn secondary" id="btnMoinsUnSac">− 1 sac utilisé</button>
-    </div>
-
-    <div class="chart-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 24px;">
-      <div class="form-card" style="margin-bottom:0;">
-        <h3 id="formAchatTitle">Ajouter un achat</h3>
-        <div class="edit-banner" id="editBannerAchat" style="display:none;"></div>
-        <form id="formAchat">
-          <div class="form-grid">
-            <div class="field"><label>Date</label><input type="date" name="date" required></div>
-            <div class="field"><label>Magasin</label><input type="text" name="magasin" placeholder="Leroy Merlin"></div>
-            <div class="field"><label>Marque</label><input type="text" name="marque" placeholder="Woodstock"></div>
-            <div class="field"><label>Nombre de sacs</label><input type="number" step="1" name="nb_sacs" required></div>
-            <div class="field"><label>Prix / sac (€)</label><input type="number" step="0.01" name="prix_sac" required></div>
-          </div>
-          <div class="field" style="margin-bottom:14px;"><label>Note</label><input type="text" name="note" placeholder="ex: remise fidélité"></div>
-          <div class="btn-row">
-            <button class="btn" type="submit" id="btnSubmitAchat">+ Ajouter l'achat (et ajouter au stock)</button>
-            <button class="btn ghost" type="button" id="btnCancelAchat" style="display:none;">Annuler</button>
-          </div>
-        </form>
       </div>
 
-      <div class="form-card" style="margin-bottom:0;">
-        <h3 id="formStockTitle">Corriger le stock (inventaire)</h3>
-        <div class="edit-banner" id="editBannerStock" style="display:none;"></div>
-        <form id="formStock">
-          <div class="form-grid">
-            <div class="field"><label>Date</label><input type="date" name="date" required></div>
-            <div class="field"><label>Stock (sacs)</label><input type="number" step="0.5" name="stock_sacs" required></div>
-          </div>
-          <div class="btn-row">
-            <button class="btn secondary" type="submit" id="btnSubmitStock">Enregistrer le relevé</button>
-            <button class="btn ghost" type="button" id="btnCancelStock" style="display:none;">Annuler</button>
-          </div>
-        </form>
-      </div>
-    </div>
+      <div class="two-col-grid two-col-grid--spaced">
+        <div class="form-card">
+          <h3 id="formAchatTitle">Ajouter un achat</h3>
+          <div class="edit-banner" id="editBannerAchat" style="display:none;"></div>
+          <form id="formAchat">
+            <div class="form-grid">
+              <div class="field"><label>Date</label><input type="date" name="date" required></div>
+              <div class="field"><label>Magasin</label><input type="text" name="magasin" placeholder="Leroy Merlin"></div>
+              <div class="field"><label>Marque</label><input type="text" name="marque" placeholder="Woodstock"></div>
+              <div class="field"><label>Nombre de sacs</label><input type="number" step="1" min="0" name="nb_sacs" required></div>
+              <div class="field"><label>Prix / sac (€)</label><input type="number" step="0.01" min="0" name="prix_sac" required></div>
+            </div>
+            <div class="field" style="margin-bottom:14px;"><label>Note</label><input type="text" name="note" placeholder="ex: remise fidélité, palette 65 sacs…"></div>
+            <div class="btn-row">
+              <button class="btn" type="submit" id="btnSubmitAchat">+ Ajouter l'achat</button>
+              <button class="btn ghost" type="button" id="btnCancelAchat" style="display:none;">Annuler</button>
+              <span class="achat-total-preview" id="achatTotalPreview"></span>
+            </div>
+          </form>
+        </div>
 
-    <div class="chart-grid" style="grid-template-columns: 1fr 1fr;">
-      <div>
-        <h3 style="font-family:var(--font-display); font-weight:500; margin-bottom:14px;">Achats</h3>
+        <div class="form-card">
+          <h3 id="formStockTitle">Corriger le stock (inventaire)</h3>
+          <div class="edit-banner" id="editBannerStock" style="display:none;"></div>
+          <form id="formStock">
+            <div class="form-grid cols-2">
+              <div class="field"><label>Date</label><input type="date" name="date" required></div>
+              <div class="field"><label>Stock compté (sacs)</label><input type="number" step="0.5" min="0" name="stock_sacs" required></div>
+            </div>
+            <p class="hint" style="margin:0 0 16px;">Utilise ce formulaire après un comptage physique pour recaler la courbe de consommation.</p>
+            <div class="btn-row">
+              <button class="btn secondary" type="submit" id="btnSubmitStock">Enregistrer le relevé</button>
+              <button class="btn ghost" type="button" id="btnCancelStock" style="display:none;">Annuler</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="brandsCompareSection" style="display:none; margin-bottom:24px;">
+        <div class="section-head" style="margin-top:8px;">
+          <h3 class="section-title" style="font-size:18px;">Comparatif des marques de granulés</h3>
+        </div>
         <div class="table-scroll">
-          <table id="achatsTable">
-            <thead><tr><th>Date</th><th>Magasin</th><th>Marque</th><th>Sacs</th><th>Prix/sac</th><th>Total</th><th>Note</th><th></th></tr></thead>
+          <table id="brandsTable">
+            <thead><tr><th>Marque</th><th>Enseignes</th><th>Achats</th><th>Sacs</th><th>Prix moy./sac</th><th>Min – Max</th><th>Total</th></tr></thead>
             <tbody></tbody>
           </table>
-          <div class="empty-state" id="achatsEmpty" style="display:none;">Aucun achat enregistré.</div>
-        </div>
-      </div>
-      <div>
-        <h3 style="font-family:var(--font-display); font-weight:500; margin-bottom:14px;">Relevés de stock</h3>
-        <div class="table-scroll">
-          <table id="stockTable">
-            <thead><tr><th>Date</th><th>Stock</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <div class="empty-state" id="stockEmpty" style="display:none;">Aucun relevé de stock.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ SETTINGS ============ -->
-  <section class="panel" id="panel-settings">
-    <div class="settings-grid">
-      <div class="form-card" style="margin-bottom:0;">
-        <h3>Capacité de stockage</h3>
-        <div class="field">
-          <label>Stock "plein" (nombre de sacs de référence pour la jauge)</label>
-          <input type="number" step="1" id="capaciteInput">
-        </div>
-        <p class="hint">Sert uniquement à calculer le remplissage de la jauge en haut de page.</p>
-      </div>
-
-      <div class="form-card" style="margin-bottom:0;">
-        <h3>Nettoyage</h3>
-        <div class="field">
-          <label>Alerte après (heures de chauffe depuis le dernier nettoyage)</label>
-          <input type="number" step="1" min="0" id="seuilNettoyageInput" placeholder="heures">
-        </div>
-        <p class="hint">Vide ou 0 : pas d'alerte. Reporte-toi à la notice de ton poêle pour la fréquence conseillée. Ce réglage est propre à chaque appareil.</p>
-      </div>
-
-      <div class="form-card" style="margin-bottom:0;">
-        <h3>Export</h3>
-        <p class="hint" style="margin-top:0;">Exporte tes données (stockées dans Supabase) en Excel pour les consulter ou les archiver.</p>
-        <div class="btn-row">
-          <button class="btn" id="btnExportExcel">⬇ Exporter en Excel (.xlsx)</button>
         </div>
       </div>
 
-      <div class="form-card" style="margin-bottom:0;">
-        <h3>Réinitialisation</h3>
-        <p class="hint" style="margin-top:0;">Supprime définitivement toutes les sessions, achats et relevés de stock dans Supabase. Irréversible.</p>
-        <button class="btn ghost" id="btnResetAll">↺ Tout supprimer</button>
+      <div class="tables-asymmetric-grid">
+        <div>
+          <h3 class="section-title" style="font-size:17px; margin-bottom:12px;">Historique des achats</h3>
+          <div class="table-scroll">
+            <table id="achatsTable">
+              <thead><tr><th>Date</th><th>Magasin</th><th>Marque</th><th>Sacs</th><th>Prix/sac</th><th>Total</th><th>Note</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state" id="achatsEmpty" style="display:none; border:none; border-radius:0;">Aucun achat enregistré.</div>
+          </div>
+        </div>
+        <div>
+          <h3 class="section-title" style="font-size:17px; margin-bottom:12px;">Relevés de stock</h3>
+          <div class="table-scroll">
+            <table id="stockTable">
+              <thead><tr><th>Date</th><th>Stock</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="empty-state" id="stockEmpty" style="display:none; border:none; border-radius:0;">Aucun relevé de stock.</div>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <footer>
-    Carnet de bord perso — données stockées dans Supabase, synchronisées entre tous tes appareils. · <a href="ajouter.html">Page d'ajout rapide (mobile)</a>
+    <!-- ============ RÉGLAGES ============ -->
+    <section class="panel" id="panel-settings">
+      <div class="section-head" style="margin-top:0;">
+        <div>
+          <h2 class="section-title">Réglages</h2>
+          <p class="section-sub">Préférences d'affichage, capteurs météo et gestion des données Supabase</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="form-card">
+          <h3>Apparence</h3>
+          <div class="theme-choices">
+            <button type="button" class="theme-choice" data-theme-choice="dark">
+              <strong>Ardoise &amp; Braise</strong>
+              <span>Sombre chaleureux</span>
+            </button>
+            <button type="button" class="theme-choice" data-theme-choice="light">
+              <strong>Lin &amp; Terre cuite</strong>
+              <span>Clair lumineux</span>
+            </button>
+          </div>
+          <p class="hint">Préférence enregistrée localement sur cet appareil.</p>
+        </div>
+
+        <div class="form-card">
+          <h3>Capacité de stockage</h3>
+          <div class="field">
+            <label for="capaciteInput">Stock « plein » de référence (sacs)</label>
+            <input type="number" step="1" min="1" id="capaciteInput">
+          </div>
+          <p class="hint">Définit le 100 % de la jauge du silo en haut du tableau de bord.</p>
+        </div>
+
+        <div class="form-card">
+          <h3>Entretien &amp; nettoyage</h3>
+          <div class="field">
+            <label for="seuilNettoyageInput">Alerte après (heures de chauffe)</label>
+            <input type="number" step="1" min="0" id="seuilNettoyageInput" placeholder="ex: 20">
+          </div>
+          <p class="hint">Vide ou 0 : aucune alerte. Réglage propre à cet appareil.</p>
+        </div>
+
+        <div class="form-card">
+          <h3>Météo extérieure (Open-Meteo)</h3>
+          <p class="hint" style="margin:0 0 12px;">Récupère gratuitement (sans clé API) la température extérieure à l'allumage et à l'arrêt.</p>
+          <div class="field">
+            <label for="meteoCityInput">Ville</label>
+            <div class="time-now">
+              <input type="text" id="meteoCityInput" placeholder="ex: Lyon, Annecy, Rennes…">
+              <button type="button" class="btn secondary sm" id="btnSearchCity">Rechercher</button>
+            </div>
+          </div>
+          <div id="meteoSearchResults" class="meteo-results"></div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button type="button" class="btn secondary sm" id="btnGeoLoc">📍 Ma position</button>
+            <button type="button" class="btn secondary sm" id="btnTestMeteo" style="display:none;">Tester</button>
+            <button type="button" class="btn ghost sm" id="btnClearMeteo" style="display:none;">Effacer</button>
+          </div>
+          <p class="hint" id="meteoCurrent"></p>
+          <details class="sql-hint">
+            <summary>Colonnes Supabase dédiées Sud / Nord (optionnel)</summary>
+            <p class="hint">Fonctionne déjà sans rien modifier (repli automatique dans les notes). Pour des colonnes dédiées dans <code>sessions</code> :</p>
+            <pre>ALTER TABLE sessions
+  ADD COLUMN IF NOT EXISTS temp_ext_sud_debut numeric,
+  ADD COLUMN IF NOT EXISTS temp_ext_sud_arret numeric,
+  ADD COLUMN IF NOT EXISTS temp_ext_nord_debut numeric,
+  ADD COLUMN IF NOT EXISTS temp_ext_nord_arret numeric;</pre>
+          </details>
+          <details class="sql-hint">
+            <summary>Capteurs SwitchBot reconnus (6 sondes)</summary>
+            <p class="hint">Dans l'app SwitchBot, nomme tes 2 sondes extérieures avec <code>Sud</code> et <code>Nord</code> (ex. <code>Ext Sud</code>, <code>Ext Nord</code>) et mappe-les vers <code>ext_sud</code> / <code>ext_nord</code> dans <code>switchbot-temperatures</code>.</p>
+          </details>
+        </div>
+
+        <div class="form-card">
+          <h3>Export des données</h3>
+          <p class="hint" style="margin:0 0 14px;">Télécharge l'intégralité de tes sessions, achats et relevés de stock en fichier Excel (.xlsx).</p>
+          <button type="button" class="btn" id="btnExportExcel">⬇ Exporter en Excel (.xlsx)</button>
+        </div>
+
+        <div class="form-card">
+          <h3>Réinitialisation</h3>
+          <p class="hint" style="margin:0 0 14px;">Supprime définitivement toutes les sessions, achats et relevés de stock dans Supabase. Action irréversible.</p>
+          <button type="button" class="btn ghost danger" id="btnResetAll">↺ Tout supprimer</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Foyer — Carnet de bord synchronisé via Supabase.</span>
+    <a href="ajouter.html">Ouvrir la page d'ajout rapide mobile →</a>
   </footer>
-
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- ==================== NAVIGATION MOBILE BASSE ==================== -->
+<nav class="mobile-nav" id="mobileNav" aria-label="Navigation mobile" style="display:none;">
+  <button type="button" class="active" data-target="panel-dashboard">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4.4 0 7-3.2 7-7.2 0-3.2-1.8-6-4.2-8.4-.5 2-1.8 3.2-3 3.4.3-2.6-.7-5.6-3.3-7.8 0 3.3-2 5.4-3.3 7.6C4 11.4 5 15.8 5 15.8 5 19.3 8.1 22 12 22Z"/></svg>
+    <span>Foyer</span>
+  </button>
+  <button type="button" data-target="panel-sondes">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+    <span>Sondes</span>
+  </button>
+  <button type="button" class="fab-btn" id="btnNewSessionMobile" aria-label="Ajouter une session">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+  <button type="button" data-target="panel-historique">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    <span>Journal</span>
+  </button>
+  <button type="button" data-target="panel-achats">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+    <span>Stock</span>
+  </button>
+</nav>
+
+<!-- ==================== TIROIR SESSION (AJOUT / ÉDITION) ==================== -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="sessionDrawer" aria-hidden="true" aria-labelledby="formSessionTitle">
+  <div class="drawer-head">
+    <h2 id="formSessionTitle">Nouvelle session</h2>
+    <button type="button" class="icon-btn" id="btnCloseDrawer" aria-label="Fermer">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="edit-banner" id="editBanner" style="display:none;"></div>
+    <form id="formSession">
+      <div class="field-group-title"><span>Horaires</span></div>
+      <div class="form-grid cols-2">
+        <div class="field"><label>Date</label><input type="date" name="date" required></div>
+        <div class="field"><label>Durée calculée</label><div class="duree-display" id="dureeDisplay">allumage + arrêt</div></div>
+        <div class="field"><label>Allumage</label><div class="time-now"><input type="time" name="allumage"><button type="button" class="btn-now" data-now>Maint.</button></div></div>
+        <div class="field"><label>Arrêt</label><div class="time-now"><input type="time" name="arret"><button type="button" class="btn-now" data-now>Maint.</button></div></div>
+      </div>
+
+      <div class="field-group-title"><span>Réglages du poêle</span></div>
+      <div class="settings-inline-row">
+        <div class="field">
+          <label>Puissance</label>
+          <div class="control-combo">
+            <div class="power-pills" id="drawerPowerPills">
+              <button type="button" class="power-pill" data-p="1">P1</button>
+              <button type="button" class="power-pill" data-p="2">P2</button>
+              <button type="button" class="power-pill" data-p="3">P3</button>
+              <button type="button" class="power-pill" data-p="4">P4</button>
+              <button type="button" class="power-pill" data-p="5">P5</button>
+            </div>
+            <input type="number" step="1" min="0" name="puissance" style="width:68px;" aria-label="Puissance numérique">
+          </div>
+        </div>
+        <div class="field">
+          <label>Temp. demandée (°C)</label>
+          <div class="control-combo">
+            <div class="temp-stepper" id="drawerTempStepper">
+              <button type="button" data-step="-" aria-label="Diminuer">−</button>
+              <span class="step-val">—</span>
+              <button type="button" data-step="+" aria-label="Augmenter">+</button>
+            </div>
+            <input type="number" step="0.1" name="temp_demandee" aria-label="Température demandée">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group-title">
+        <span>Températures au début</span>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" class="btn secondary sm btn-temps" data-temps="ambiante">📡 SwitchBot</button>
+          <button type="button" class="btn ghost sm" data-weather="debut" title="Pré-remplir Ext. Sud et Nord via Open-Meteo">🌤️ Météo</button>
+        </div>
+      </div>
+      <div class="temps-row"><span class="temps-status" aria-live="polite"></span><span class="temps-status weather-status" aria-live="polite"></span></div>
+      <div class="facade-form-box sud">
+        <div class="facade-form-tag">☀️ Côté Sud</div>
+        <div class="form-grid cols-4" style="margin-bottom:0;">
+          <div class="field"><label>Bas / Salon</label><input type="number" step="0.1" name="temp_ambiante_bas"></div>
+          <div class="field"><label>Ch. O</label><input type="number" step="0.1" name="temp_ambiante_o"></div>
+          <div class="field"><label>Ch. N</label><input type="number" step="0.1" name="temp_ambiante_n"></div>
+          <div class="field"><label>Ext. Sud (°C)</label><input type="number" step="0.1" name="temp_ext_sud_debut" placeholder="Sud"></div>
+        </div>
+      </div>
+      <div class="facade-form-box nord">
+        <div class="facade-form-tag">❄️ Côté Nord</div>
+        <div class="form-grid cols-2" style="margin-bottom:0;">
+          <div class="field"><label>Ch. Z</label><input type="number" step="0.1" name="temp_ambiante_z"></div>
+          <div class="field"><label>Ext. Nord (°C)</label><input type="number" step="0.1" name="temp_ext_nord_debut" placeholder="thermo Nord"></div>
+        </div>
+      </div>
+
+      <div class="field-group-title">
+        <span>Températures à l'arrêt</span>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" class="btn secondary sm btn-temps" data-temps="arret">📡 SwitchBot</button>
+          <button type="button" class="btn ghost sm" data-weather="arret" title="Pré-remplir Ext. Sud et Nord via Open-Meteo">🌤️ Météo</button>
+        </div>
+      </div>
+      <div class="temps-row"><span class="temps-status" aria-live="polite"></span><span class="temps-status weather-status" aria-live="polite"></span></div>
+      <div class="facade-form-box sud">
+        <div class="facade-form-tag">☀️ Côté Sud</div>
+        <div class="form-grid cols-4" style="margin-bottom:0;">
+          <div class="field"><label>Bas / Salon</label><input type="number" step="0.1" name="temp_arret_bas"></div>
+          <div class="field"><label>Ch. O</label><input type="number" step="0.1" name="temp_arret_o"></div>
+          <div class="field"><label>Ch. N</label><input type="number" step="0.1" name="temp_arret_n"></div>
+          <div class="field"><label>Ext. Sud (°C)</label><input type="number" step="0.1" name="temp_ext_sud_arret" placeholder="Sud"></div>
+        </div>
+      </div>
+      <div class="facade-form-box nord">
+        <div class="facade-form-tag">❄️ Côté Nord</div>
+        <div class="form-grid cols-2" style="margin-bottom:0;">
+          <div class="field"><label>Ch. Z</label><input type="number" step="0.1" name="temp_arret_z"></div>
+          <div class="field"><label>Ext. Nord (°C)</label><input type="number" step="0.1" name="temp_ext_nord_arret" placeholder="thermo Nord"></div>
+        </div>
+      </div>
+
+      <div class="field-group-title"><span>Actions</span></div>
+      <div class="toggle-row">
+        <button type="button" class="toggle-btn" id="btnNettoyage" data-role="nettoyage">🧹 Nettoyage</button>
+        <button type="button" class="toggle-btn" id="btnCharge" data-role="charge">🔄 Charge granulés</button>
+      </div>
+      <label class="charge-stock-opt" id="chargeDeductWrap" style="display:none;">
+        <input type="checkbox" id="chargeDeductCheck">
+        <span>Déduire 1 sac du stock actuel</span>
+      </label>
+
+      <div class="field" style="margin-bottom:18px;">
+        <label>Commentaires</label>
+        <textarea name="commentaires" placeholder="Notes libres sur la session…"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" type="submit" id="btnSubmitSession" style="flex:1;">+ Enregistrer la session</button>
+        <button class="btn ghost" type="button" id="btnCancelEdit">Annuler</button>
+      </div>
+    </form>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
